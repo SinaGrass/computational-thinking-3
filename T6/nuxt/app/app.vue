@@ -31,6 +31,15 @@ function waehle(id) {
   auswahl.value = id;
 }
 
+// Wählt den Ort. Ist er schon gewählt, wird er wieder abgewählt.
+function umschalten(id) {
+  if (auswahl.value === id) {
+    auswahl.value = null;
+  } else {
+    auswahl.value = id;
+  }
+}
+
 // Abgeleitet: nur die Orte, die höchstens radius km vom Zentrum entfernt sind.
 const imUmkreis = computed(() => orteImUmkreis(orte, ZENTRUM, radius.value));
 
@@ -88,14 +97,14 @@ const liste = computed(() => nachEntfernung(orteImAusschnitt(imUmkreis.value, au
         :stroke="z.ort.id === auswahl ? '#222' : undefined"
         :stroke-width="z.ort.id === auswahl ? 2 : undefined"
         :fill-opacity="z.ort.id === auswahl ? 1 : 0.6"
-        @click="waehle(z.ort.id)" />
-      <text :x="z.b.textX" :y="z.b.textY" :text-anchor="z.b.anker" font-family="sans-serif" :font-size="SCHRIFTGROESSE" @click="waehle(z.ort.id)">{{ z.ort.name }}</text>
+        @click="umschalten(z.ort.id)" />
+      <text :x="z.b.textX" :y="z.b.textY" :text-anchor="z.b.anker" font-family="sans-serif" :font-size="SCHRIFTGROESSE" @click="umschalten(z.ort.id)">{{ z.ort.name }}</text>
     </g>
   </svg>
 </div>
 
     <ol id="umkreisListe" class="liste">
-      <li v-for="ort in liste" :key="ort.id" @click="waehle(ort.id)" :class="{ aktiv: ort.id === auswahl }">{{ ort.name }} – {{ ort.km.toFixed(1) }} km</li>
+      <li v-for="ort in liste" :key="ort.id" @click="umschalten(ort.id)" :class="{ aktiv: ort.id === auswahl }">{{ ort.name }} – {{ ort.km.toFixed(1) }} km</li>
     </ol>
 
   </div>
