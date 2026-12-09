@@ -10,5 +10,16 @@
     { "id": 9, "name": "Berlin", "lat": 52.52, "lon": 13.405, "temperatur": 10.1 },
     { "id": 10, "name": "Tokyo", "lat": 35.6895, "lon": 139.6917, "temperatur": 15.6 },
     { "id": 11, "name": "Sydney", "lat": -33.8688, "lon": 151.2093, "temperatur": 18.0 },
-    { "id": 12, "name": "Rio de Janeiro", "lat": -22.9068, "lon": -43.1729, "temperatur": 23.6 }
+    { "id": 12, "name": "Rio de Janeiro", "lat": -22.9068, "lon": -43.1729, "temperatur": 23.6 },
+    { "id": 13, "name": "Chicago", "lat": 41.8781, "lon": -87.6298, "temperatur": 10.8 },
+    { "id": 14, "name": "Las Vegas", "lat": 36.1699, "lon": -115.1398, "temperatur": 21.2 },
+    { "id": 15, "name": "New York", "lat": 40.7128, "lon": -74.006, "temperatur": 13.2 },
+    { "id": 16, "name": "Havanna", "lat": 23.1136, "lon": -82.3666, "temperatur": 25.4 },
+    { "id": 17, "name": "Barranquilla", "lat": 10.9685, "lon": -74.7813, "temperatur": 28.0 },
+    { "id": 18, "name": "Waterloo", "lat": 50.7158, "lon": 4.3994, "temperatur": 10.6 },
+    { "id": 19, "name": "Galway", "lat": 53.2707, "lon": -9.0568, "temperatur": 10.6 },
+    { "id": 20, "name": "Paris", "lat": 48.8566, "lon": 2.3522, "temperatur": 12.8 },
+    { "id": 21, "name": "Kilimandscharo", "lat": -3.0674, "lon": 37.3556, "temperatur": -7.1 },
+    { "id": 22, "name": "Seoul", "lat": 37.5665, "lon": 126.978, "temperatur": 12.8 },
+    { "id": 23, "name": "Moskau", "lat": 55.7558, "lon": 37.6173, "temperatur": 6.3 }
 ]
