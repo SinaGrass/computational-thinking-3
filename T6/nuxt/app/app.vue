@@ -1,10 +1,12 @@
 <script setup>
-import { lonZuX, latZuY, zoomeAusschnitt } from './lib/projektion.js';
+import { lonZuX, latZuY, zoomeAusschnitt, orteImAusschnitt } from './lib/projektion.js';
+import { orteImUmkreis, nachEntfernung } from './lib/entfernung.js';
 import orte from './orte.json';
 
 
 const AUSSCHNITT = { west: -180, ost: 180, nord: 90, sued: -90 };
 const ZOOMPUNKT = { lat: 48.8, lon: 9.79 }; // Schwäbisch Gmünd
+const ZENTRUM = ZOOMPUNKT; // Mittelpunkt für den Umkreis (Gmünd)
 
 const breite = ref(1400);
 const hoehe = computed(() => breite.value / 2);
@@ -16,15 +18,24 @@ const ausschnitt = computed(() =>
   zoomeAusschnitt(AUSSCHNITT, ZOOMPUNKT, 2 ** zoom.value)
 );
 
-// Pro Ort die Bildschirmposition. orte selbst bleibt unverändert.
+// Umkreis in km. Der Slider schreibt per v-model hinein.
+const radius = ref(20000);
+
+// Abgeleitet: nur die Orte, die höchstens radius km vom Zentrum entfernt sind.
+const imUmkreis = computed(() => orteImUmkreis(orte, ZENTRUM, radius.value));
+
+// Pro Ort im Umkreis die Bildschirmposition. orte selbst bleibt unverändert.
 const punkte = computed(() =>
-  orte.map((ort) => ({
+  imUmkreis.value.map((ort) => ({
     id: ort.id,
     name: ort.name,
     x: lonZuX(ort.lon, breite.value, ausschnitt.value),
     y: latZuY(ort.lat, hoehe.value, ausschnitt.value),
   }))
 );
+
+// Die Orte im Umkreis, der nächste zuerst. Jeder Eintrag hat ein Feld km.
+const liste = computed(() => nachEntfernung(orteImAusschnitt(imUmkreis.value, ausschnitt.value), ZENTRUM));
 
 </script>
 
@@ -46,8 +57,8 @@ const punkte = computed(() =>
 
     <label>
       Umkreis
-      <input type="range" id="radius" min="0" max="20000" step="1" value="20000" />
-      <span id="radiusWert">20000 km</span>
+      <input type="range" id="radius" min="0" max="20000" step="1" v-model.number="radius" />
+      <span id="radiusWert">{{ radius }} km</span>
     </label>
 <div>
   <svg xmlns="http://www.w3.org/2000/svg" :width="breite" :height="hoehe">
@@ -59,6 +70,10 @@ const punkte = computed(() =>
     </g>
   </svg>
 </div>
+
+    <ol id="umkreisListe">
+      <li v-for="ort in liste" :key="ort.id">{{ ort.name }} – {{ ort.km.toFixed(1) }} km</li>
+    </ol>
 
   </div>
 </template>
