@@ -23,6 +23,14 @@ const ausschnitt = computed(() =>
 // Umkreis in km. Der Slider schreibt per v-model hinein.
 const radius = ref(20000);
 
+// id des gewählten Orts, null = nichts gewählt.
+const auswahl = ref(null);
+
+// Setzt die Auswahl. Ist der Ort schon gewählt, bleibt alles gleich.
+function waehle(id) {
+  auswahl.value = id;
+}
+
 // Abgeleitet: nur die Orte, die höchstens radius km vom Zentrum entfernt sind.
 const imUmkreis = computed(() => orteImUmkreis(orte, ZENTRUM, radius.value));
 
@@ -76,20 +84,24 @@ const liste = computed(() => nachEntfernung(orteImAusschnitt(imUmkreis.value, au
     stroke="#222" />
     <g v-for="z in zeichnung" :key="z.ort.id">
       <line v-if="z.b.linie" :x1="z.b.linie.x1" :y1="z.b.linie.y1" :x2="z.b.linie.x2" :y2="z.b.linie.y2" stroke="#555" stroke-width="0.8" />
-      <circle :cx="z.x" :cy="z.y" :r="z.r" :fill="z.farbe" fill-opacity="0.6" />
-      <text :x="z.b.textX" :y="z.b.textY" :text-anchor="z.b.anker" font-family="sans-serif" :font-size="SCHRIFTGROESSE">{{ z.ort.name }}</text>
+      <circle :cx="z.x" :cy="z.y" :r="z.r" :fill="z.farbe"
+        :stroke="z.ort.id === auswahl ? '#222' : undefined"
+        :stroke-width="z.ort.id === auswahl ? 2 : undefined"
+        :fill-opacity="z.ort.id === auswahl ? 1 : 0.6"
+        @click="waehle(z.ort.id)" />
+      <text :x="z.b.textX" :y="z.b.textY" :text-anchor="z.b.anker" font-family="sans-serif" :font-size="SCHRIFTGROESSE" @click="waehle(z.ort.id)">{{ z.ort.name }}</text>
     </g>
   </svg>
 </div>
 
     <ol id="umkreisListe" class="liste">
-      <li v-for="ort in liste" :key="ort.id">{{ ort.name }} – {{ ort.km.toFixed(1) }} km</li>
+      <li v-for="ort in liste" :key="ort.id" @click="waehle(ort.id)" :class="{ aktiv: ort.id === auswahl }">{{ ort.name }} – {{ ort.km.toFixed(1) }} km</li>
     </ol>
 
   </div>
 </template>
 
 <style scoped>
-.seite { font-family: sans-serif; }
-h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+circle, .liste li { cursor: pointer; }
+.aktiv { font-weight: bold; color: #c0392b; }
 </style>
