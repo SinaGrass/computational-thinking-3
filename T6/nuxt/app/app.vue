@@ -1,6 +1,7 @@
 <script setup>
 import { lonZuX, latZuY, zoomeAusschnitt, orteImAusschnitt } from './lib/projektion.js';
 import { orteImUmkreis, nachEntfernung } from './lib/entfernung.js';
+import { kreisRadius, kreisFarbe } from './lib/kreis.js';
 import orte from './orte.json';
 
 
@@ -31,6 +32,8 @@ const punkte = computed(() =>
     name: ort.name,
     x: lonZuX(ort.lon, breite.value, ausschnitt.value),
     y: latZuY(ort.lat, hoehe.value, ausschnitt.value),
+    r: kreisRadius(ort),
+    farbe: kreisFarbe(ort),
   }))
 );
 
@@ -65,7 +68,7 @@ const liste = computed(() => nachEntfernung(orteImAusschnitt(imUmkreis.value, au
     <rect :width="breite" :height="hoehe" fill="#aaaaaa"
     stroke="#777777" />
     <g v-for="punkt in punkte" :key="punkt.id">
-      <circle :cx="punkt.x" :cy="punkt.y" r="4" fill="#c0392b" />
+      <circle :cx="punkt.x" :cy="punkt.y" :r="punkt.r" :fill="punkt.farbe" fill-opacity="0.6" />
       <text :x="punkt.x + 8" :y="punkt.y + 4">{{ punkt.name }}</text>
     </g>
   </svg>
