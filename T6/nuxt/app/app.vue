@@ -2,6 +2,7 @@
 import { lonZuX, latZuY, zoomeAusschnitt, orteImAusschnitt } from './lib/projektion.js';
 import { orteImUmkreis, nachEntfernung } from './lib/entfernung.js';
 import { kreisRadius, kreisFarbe } from './lib/kreis.js';
+import { platziereNamen, SCHRIFTGROESSE } from './lib/beschriftung.js';
 import orte from './orte.json';
 
 
@@ -25,15 +26,21 @@ const radius = ref(20000);
 // Abgeleitet: nur die Orte, die höchstens radius km vom Zentrum entfernt sind.
 const imUmkreis = computed(() => orteImUmkreis(orte, ZENTRUM, radius.value));
 
-// Pro Ort im Umkreis die Bildschirmposition. orte selbst bleibt unverändert.
-const punkte = computed(() =>
+// Wo jeder Name steht. Map: Ort-Objekt -> Platzierung.
+const beschriftungen = computed(() =>
+  platziereNamen(imUmkreis.value, breite.value, hoehe.value, ausschnitt.value)
+);
+
+// Pro Ort alles, was die Karte zum Zeichnen braucht. ort ist das Original,
+// damit es als Schlüssel in beschriftungen passt.
+const zeichnung = computed(() =>
   imUmkreis.value.map((ort) => ({
-    id: ort.id,
-    name: ort.name,
+    ort,
     x: lonZuX(ort.lon, breite.value, ausschnitt.value),
     y: latZuY(ort.lat, hoehe.value, ausschnitt.value),
     r: kreisRadius(ort),
     farbe: kreisFarbe(ort),
+    b: beschriftungen.value.get(ort),
   }))
 );
 
@@ -67,9 +74,10 @@ const liste = computed(() => nachEntfernung(orteImAusschnitt(imUmkreis.value, au
   <svg xmlns="http://www.w3.org/2000/svg" :width="breite" :height="hoehe">
     <rect :width="breite" :height="hoehe" fill="#aaaaaa"
     stroke="#777777" />
-    <g v-for="punkt in punkte" :key="punkt.id">
-      <circle :cx="punkt.x" :cy="punkt.y" :r="punkt.r" :fill="punkt.farbe" fill-opacity="0.6" />
-      <text :x="punkt.x + 8" :y="punkt.y + 4">{{ punkt.name }}</text>
+    <g v-for="z in zeichnung" :key="z.ort.id">
+      <line v-if="z.b.linie" :x1="z.b.linie.x1" :y1="z.b.linie.y1" :x2="z.b.linie.x2" :y2="z.b.linie.y2" stroke="#555" stroke-width="0.8" />
+      <circle :cx="z.x" :cy="z.y" :r="z.r" :fill="z.farbe" fill-opacity="0.6" />
+      <text :x="z.b.textX" :y="z.b.textY" :text-anchor="z.b.anker" font-family="sans-serif" :font-size="SCHRIFTGROESSE">{{ z.ort.name }}</text>
     </g>
   </svg>
 </div>
